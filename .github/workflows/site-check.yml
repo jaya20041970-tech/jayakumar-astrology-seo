@@ -1,0 +1,22 @@
+
+name: JAYAKUMAR ASTROLOGY Website Check
+
+on:
+  schedule:
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+
+jobs:
+  website-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check Website
+        run: |
+          echo "Checking JAYAKUMAR ASTROLOGY Website..."
+
+          curl -fLsS --max-time 30 \
+            https://astrology-jayakumar.ai.studio/ \
+            -o /dev/null
+
+          echo "Website is responding successfully."
