@@ -2,9 +2,9 @@
 name: JAYAKUMAR ASTROLOGY SEO Audit
 
 on:
+  workflow_dispatch:
   schedule:
     - cron: "30 0 * * *"
-  workflow_dispatch:
 
 jobs:
   website-check:
@@ -26,44 +26,42 @@ jobs:
 
           echo "Website is responding successfully."
 
-          echo "----- SEO AUDIT -----"
-
           python - <<'PY'
           from html.parser import HTMLParser
 
           class SEOParser(HTMLParser):
               def __init__(self):
                   super().__init__()
-                  self.title = False
-                  self.title_text = ""
+                  self.in_title = False
+                  self.title = ""
                   self.description = ""
-                  self.h1_count = 0
+                  self.h1 = 0
 
               def handle_starttag(self, tag, attrs):
                   attrs = dict(attrs)
                   if tag == "title":
-                      self.title = True
+                      self.in_title = True
                   if tag == "meta" and attrs.get("name", "").lower() == "description":
                       self.description = attrs.get("content", "")
                   if tag == "h1":
-                      self.h1_count += 1
+                      self.h1 += 1
 
               def handle_endtag(self, tag):
                   if tag == "title":
-                      self.title = False
+                      self.in_title = False
 
               def handle_data(self, data):
-                  if self.title:
-                      self.title_text += data.strip()
+                  if self.in_title:
+                      self.title += data
 
           parser = SEOParser()
           with open("page.html", encoding="utf-8", errors="ignore") as f:
               parser.feed(f.read())
 
-          print("Page Title:", parser.title_text or "MISSING")
+          print("----- SEO AUDIT -----")
+          print("Page Title:", parser.title.strip() or "MISSING")
           print("Meta Description:", parser.description or "MISSING")
-          print("H1 Headings:", parser.h1_count)
-          print("SEO audit completed.")
+          print("H1 Headings:", parser.h1)
           PY
 
           echo "----- ROBOTS.TXT -----"
